@@ -1,0 +1,32 @@
+categories:
+  global:
+    name: "Global Headlines"
+    feeds:
+      - name: "Google News World"
+        url: "https://news.google.com/rss/headlines/section/topic/WORLD?hl=en-US&gl=US&ceid=US:en"
+      - name: "BBC News World"
+        url: "http://feeds.bbci.co.uk/news/world/rss.xml"
+  tech:
+    name: "Technology"
+    feeds:
+      - name: "Google News Tech"
+        url: "https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=en-US&gl=US&ceid=US:en"
+      - name: "TechCrunch"
+        url: "https://techcrunch.com/feed/"
+      - name: "The Verge"
+        url: "https://www.theverge.com/rss/index.xml"
+  sports:
+    name: "Sports"
+    feeds:
+      - name: "Google News Sports"
+        url: "https://news.google.com/rss/headlines/section/topic/SPORTS?hl=en-US&gl=US&ceid=US:en"
+      - name: "BBC Sport"
+        url: "http://feeds.bbci.co.uk/sport/rss.xml"
+      - name: "ESPN"
+        url: "https://www.espn.com/espn/rss/news"
+
+settings:
+  max_items_per_category: 6
+  tweet_max_chars: 280
+  gemini_model: "gemini-2.5-flash"
+  default_tone: "engaging"

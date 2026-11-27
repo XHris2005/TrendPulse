@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0f17">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>TrendPulse — Automated News to X (Twitter)</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Navbar -->
+    <header class="navbar">
+      <div class="nav-left">
+        <div class="logo">
+          <span class="logo-icon">⚡</span>
+          <span class="logo-text">Trend<span class="highlight">Pulse</span></span>
+          <span class="badge badge-x">for 𝕏</span>
+        </div>
+      </div>
+      <div class="nav-right">
+        <div id="ai-status-badge" class="status-pill status-loading">
+          <span class="dot"></span>
+          <span class="status-text">Checking AI...</span>
+        </div>
+        <button id="btn-fetch" class="btn btn-primary" onclick="fetchNews()">
+          <span class="btn-icon">⚡</span> Fetch Latest News
+        </button>
+        <button id="btn-settings" class="btn btn-secondary" onclick="openSettings()">
+          <span class="btn-icon">⚙️</span> Settings
+        </button>
+      </div>
+    </header>
+
+    <!-- Stats & Filters Bar -->
+    <section class="controls-panel">
+      <!-- Stats Summary -->
+      <div class="stats-row">
+        <div class="stat-card">
+          <span class="stat-label">Pending Review</span>
+          <span id="stat-pending" class="stat-value">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Published</span>
+          <span id="stat-posted" class="stat-value">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Total Sourced</span>
+          <span id="stat-total" class="stat-value">0</span>
+        </div>
+      </div>
+
+      <!-- Nav Tabs & Category Pills -->
+      <div class="filter-row">
+        <div class="tab-group">
+          <button class="tab-btn active" data-tab="pending" onclick="switchTab('pending')">Review Queue</button>
+          <button class="tab-btn" data-tab="posted" onclick="switchTab('posted')">Published History</button>
+        </div>
+
+        <div class="category-pills">
+          <button class="cat-pill active" data-cat="all" onclick="filterCategory('all')">All Categories</button>
+          <button class="cat-pill" data-cat="global" onclick="filterCategory('global')">🌍 Global Headlines</button>
+          <button class="cat-pill" data-cat="tech" onclick="filterCategory('tech')">💻 Tech</button>
+          <button class="cat-pill" data-cat="sports" onclick="filterCategory('sports')">⚽ Sports</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Content Stream -->
+    <main class="feed-container">
+      <div id="loading-spinner" class="loading-state hidden">
+        <div class="spinner"></div>
+        <p id="loading-message">Fetching trending stories and crafting tweets with Gemini AI...</p>
+      </div>
+
+      <div id="empty-state" class="empty-state hidden">
+        <div class="empty-icon">📰</div>
+        <h3>No articles found</h3>
+        <p>Click <strong>"Fetch Latest News"</strong> to ingest trending stories from Global, Tech, and Sports feeds.</p>
+        <button class="btn btn-primary" onclick="fetchNews()">⚡ Ingest Trending News Now</button>
+      </div>
+
+      <div id="cards-grid" class="cards-grid">
+        <!-- News Cards Rendered by JS -->
+      </div>
+    </main>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="modal-backdrop hidden">
+      <div class="modal-box">
+        <div class="modal-header">
+          <h3>Settings & API Configuration</h3>
+          <button class="close-btn" onclick="closeSettings()">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="gemini-key-input">Google Gemini API Key</label>
+            <input type="password" id="gemini-key-input" placeholder="Paste your Gemini API key here">
+            <small class="help-text">Get your free key from <a href="https://aistudio.google.com/" target="_blank">Google AI Studio</a>. Used to generate punchy hooks and summaries.</small>
+          </div>
+
+          <div class="notice-box">
+            <h4>💡 Zero-Cost Smart Publishing (Path B)</h4>
+            <p>You can post directly to X with <strong>$0 API cost</strong>! The "Post to 𝕏" button will copy the tweet and open the pre-filled compose window on x.com instantly.</p>
+          </div>
+
+          <div class="accordion-section">
+            <h4 class="accordion-toggle" onclick="toggleDirectApi()">
+              <span>Optional: Direct X (Twitter) API Keys</span>
+              <span id="accordion-arrow">▼</span>
+            </h4>
+            <div id="direct-api-fields" class="accordion-content hidden">
+              <p class="sub-help">Only needed if you have activated Pay-Per-Use credits on the X Developer Portal.</p>
+              <div class="form-group">
+                <label>Twitter API Key</label>
+                <input type="text" id="tw-api-key" placeholder="Consumer Key">
+              </div>
+              <div class="form-group">
+                <label>Twitter API Secret</label>
+                <input type="password" id="tw-api-secret" placeholder="Consumer Secret">
+              </div>
+              <div class="form-group">
+                <label>Twitter Access Token</label>
+                <input type="text" id="tw-access-token" placeholder="Access Token">
+              </div>
+              <div class="form-group">
+                <label>Twitter Access Token Secret</label>
+                <input type="password" id="tw-access-secret" placeholder="Access Token Secret">
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" onclick="closeSettings()">Cancel</button>
+          <button class="btn btn-primary" onclick="saveSettings()">Save Configuration</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Passcode Unlock Overlay (shown when APP_PASSWORD is set) -->
+    <div id="auth-overlay" class="modal-backdrop hidden">
+      <div class="modal-box auth-box">
+        <div class="modal-header">
+          <h3>🔒 Unlock TrendPulse</h3>
+        </div>
+        <form class="modal-body" onsubmit="submitLogin(event)">
+          <p class="help-text" style="font-size: 0.88rem;">Enter your dashboard passcode to access your news queue.</p>
+          <div class="form-group">
+            <label for="auth-password-input">Passcode</label>
+            <input type="password" id="auth-password-input" placeholder="Enter passcode" required autocomplete="current-password">
+          </div>
+          <p id="auth-error" class="auth-error hidden">Incorrect passcode. Please try again.</p>
+          <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px;">Unlock Dashboard</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
